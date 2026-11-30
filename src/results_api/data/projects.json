@@ -549,18 +549,18 @@
     {
       "slug": "gpu-fleet-scheduling",
       "title": "GPU fleet scheduling",
-      "headline": "On a replay of the Alibaba PAI trace, a scheduler that knows each GPU's type cuts mean job completion time by 53 % against a type-blind one, lower in 10 of 10 seeds. With every assumed speed gap halved, the gain is 30.5 %.",
+      "headline": "On a replay of the Alibaba PAI trace, with GPU speeds taken from published benchmarks, a scheduler that knows each GPU's type cuts mean job completion time by 53 % against a type-blind one, lower in 10 of 10 seeds. The trace's own repeated jobs show far smaller speed gaps: on an old GPU they took 1.01 times as long as on a P100, where the benchmarks predict 3.10 (9,241 jobs). With the gaps shrunk to about that size, the gain is 6.7 %.",
       "value": 53,
-      "unit": "% shorter mean job completion time",
+      "unit": "% shorter mean job completion time, at benchmark GPU speeds",
       "repo_url": "https://github.com/zuhalsicim/gpu-fleet-scheduling",
-      "proof_url": "https://github.com/zuhalsicim/gpu-fleet-scheduling/blob/2eff3b53a9257c662e34c92d4859536ba6da6e1e/results/main.json",
-      "commit": "2eff3b53a9257c662e34c92d4859536ba6da6e1e",
+      "proof_url": "https://github.com/zuhalsicim/gpu-fleet-scheduling/blob/e49d9c622c6cc2b43bb96695fa5ef24247e1e6ff/results/calibration.json",
+      "commit": "e49d9c622c6cc2b43bb96695fa5ef24247e1e6ff",
       "figures": [
         {
           "name": "gain",
           "value": 53,
           "decimals": 0,
-          "unit": "% shorter mean job completion time",
+          "unit": "% shorter mean job completion time, at benchmark GPU speeds",
           "expression": "-change * 100",
           "inputs": [
             {
@@ -569,7 +569,7 @@
               "pointer": "/comparisons/0/mean_jct/mean",
               "value": -0.5289685726009391,
               "file_sha256": "086a79fce48cccda8aeaa086ff0c8715778e022cfc0f487fbdafa21db96f2e17",
-              "url": "https://github.com/zuhalsicim/gpu-fleet-scheduling/blob/2eff3b53a9257c662e34c92d4859536ba6da6e1e/results/main.json"
+              "url": "https://github.com/zuhalsicim/gpu-fleet-scheduling/blob/e49d9c622c6cc2b43bb96695fa5ef24247e1e6ff/results/main.json"
             }
           ]
         },
@@ -586,7 +586,7 @@
               "pointer": "/comparisons/0/mean_jct/b_lower_in",
               "value": 10,
               "file_sha256": "086a79fce48cccda8aeaa086ff0c8715778e022cfc0f487fbdafa21db96f2e17",
-              "url": "https://github.com/zuhalsicim/gpu-fleet-scheduling/blob/2eff3b53a9257c662e34c92d4859536ba6da6e1e/results/main.json"
+              "url": "https://github.com/zuhalsicim/gpu-fleet-scheduling/blob/e49d9c622c6cc2b43bb96695fa5ef24247e1e6ff/results/main.json"
             }
           ]
         },
@@ -603,24 +603,75 @@
               "pointer": "/comparisons/0/mean_jct/seeds",
               "value": 10,
               "file_sha256": "086a79fce48cccda8aeaa086ff0c8715778e022cfc0f487fbdafa21db96f2e17",
-              "url": "https://github.com/zuhalsicim/gpu-fleet-scheduling/blob/2eff3b53a9257c662e34c92d4859536ba6da6e1e/results/main.json"
+              "url": "https://github.com/zuhalsicim/gpu-fleet-scheduling/blob/e49d9c622c6cc2b43bb96695fa5ef24247e1e6ff/results/main.json"
             }
           ]
         },
         {
-          "name": "gain_halved",
-          "value": 30.5,
+          "name": "gain_calibrated",
+          "value": 6.7,
           "decimals": 1,
-          "unit": "% shorter mean job completion time",
-          "expression": "-change_halved * 100",
+          "unit": "% shorter mean job completion time, speed gaps at the power 0.1 (close to the trace's repeated jobs)",
+          "expression": "-change_calibrated * 100",
           "inputs": [
             {
-              "name": "change_halved",
+              "name": "change_calibrated",
               "file": "results/sensitivity.json",
               "pointer": "/comparisons/3/mean_jct/mean",
-              "value": -0.3047633281676906,
-              "file_sha256": "ad198fa92150dacd4b52db7030e4596cf20cac7fe53f4a681c09d21c35494be0",
-              "url": "https://github.com/zuhalsicim/gpu-fleet-scheduling/blob/2eff3b53a9257c662e34c92d4859536ba6da6e1e/results/sensitivity.json"
+              "value": -0.067299085974618,
+              "file_sha256": "b4b749e4fe2377f2819ab52f2d40eea847597c621432b9f8dc3297bfa0478739",
+              "url": "https://github.com/zuhalsicim/gpu-fleet-scheduling/blob/e49d9c622c6cc2b43bb96695fa5ef24247e1e6ff/results/sensitivity.json"
+            }
+          ]
+        },
+        {
+          "name": "measured_ratio",
+          "value": 1.01,
+          "decimals": 2,
+          "unit": "times as long on an old (MISC) GPU as on a P100, measured on repeated jobs",
+          "expression": "measured",
+          "inputs": [
+            {
+              "name": "measured",
+              "file": "results/calibration.json",
+              "pointer": "/cuts/0/by_pair/1/measured",
+              "value": 1.0104,
+              "file_sha256": "c838f1621a06ee9f1d62787b6cfff9a9e2536688b0aa7eb24a03242d9d2482ae",
+              "url": "https://github.com/zuhalsicim/gpu-fleet-scheduling/blob/e49d9c622c6cc2b43bb96695fa5ef24247e1e6ff/results/calibration.json"
+            }
+          ]
+        },
+        {
+          "name": "predicted_ratio",
+          "value": 3.1,
+          "decimals": 2,
+          "unit": "times as long on an old (MISC) GPU as on a P100, predicted by the benchmarks",
+          "expression": "predicted",
+          "inputs": [
+            {
+              "name": "predicted",
+              "file": "results/calibration.json",
+              "pointer": "/cuts/0/by_pair/1/predicted",
+              "value": 3.0966,
+              "file_sha256": "c838f1621a06ee9f1d62787b6cfff9a9e2536688b0aa7eb24a03242d9d2482ae",
+              "url": "https://github.com/zuhalsicim/gpu-fleet-scheduling/blob/e49d9c622c6cc2b43bb96695fa5ef24247e1e6ff/results/calibration.json"
+            }
+          ]
+        },
+        {
+          "name": "repeated_jobs",
+          "value": 9241,
+          "decimals": 0,
+          "unit": "repeated jobs that ran on both GPU types",
+          "expression": "repeated",
+          "inputs": [
+            {
+              "name": "repeated",
+              "file": "results/calibration.json",
+              "pointer": "/cuts/0/by_pair/1/keys",
+              "value": 9241,
+              "file_sha256": "c838f1621a06ee9f1d62787b6cfff9a9e2536688b0aa7eb24a03242d9d2482ae",
+              "url": "https://github.com/zuhalsicim/gpu-fleet-scheduling/blob/e49d9c622c6cc2b43bb96695fa5ef24247e1e6ff/results/calibration.json"
             }
           ]
         }

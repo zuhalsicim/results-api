@@ -291,23 +291,26 @@ unit = "test cases"
 slug = "gpu-fleet-scheduling"
 title = "GPU fleet scheduling"
 repo = "gpu-fleet-scheduling"
-commit = "2eff3b53a9257c662e34c92d4859536ba6da6e1e"
-proof = "results/main.json"
-headline = "On a replay of the Alibaba PAI trace, a scheduler that knows each GPU's type cuts mean job completion time by {gain} % against a type-blind one, lower in {lower_in} of {seeds} seeds. With every assumed speed gap halved, the gain is {gain_halved} %."
+commit = "e49d9c622c6cc2b43bb96695fa5ef24247e1e6ff"
+proof = "results/calibration.json"
+headline = "On a replay of the Alibaba PAI trace, with GPU speeds taken from published benchmarks, a scheduler that knows each GPU's type cuts mean job completion time by {gain} % against a type-blind one, lower in {lower_in} of {seeds} seeds. The trace's own repeated jobs show far smaller speed gaps: on an old GPU they took {measured_ratio} times as long as on a P100, where the benchmarks predict {predicted_ratio} ({repeated_jobs} jobs). With the gaps shrunk to about that size, the gain is {gain_calibrated} %."
 headline_figure = "gain"
 
 [projects.inputs]
 change = "results/main.json#/comparisons/0/mean_jct/mean"
 lower_in = "results/main.json#/comparisons/0/mean_jct/b_lower_in"
 seeds = "results/main.json#/comparisons/0/mean_jct/seeds"
-change_halved = "results/sensitivity.json#/comparisons/3/mean_jct/mean"
+change_calibrated = "results/sensitivity.json#/comparisons/3/mean_jct/mean"
+measured = "results/calibration.json#/cuts/0/by_pair/1/measured"
+predicted = "results/calibration.json#/cuts/0/by_pair/1/predicted"
+repeated = "results/calibration.json#/cuts/0/by_pair/1/keys"
 
 [[projects.figures]]
 name = "gain"
 expression = "-change * 100"
 decimals = 0
 expected = 53
-unit = "% shorter mean job completion time"
+unit = "% shorter mean job completion time, at benchmark GPU speeds"
 
 [[projects.figures]]
 name = "lower_in"
@@ -324,11 +327,32 @@ expected = 10
 unit = "seeds"
 
 [[projects.figures]]
-name = "gain_halved"
-expression = "-change_halved * 100"
+name = "gain_calibrated"
+expression = "-change_calibrated * 100"
 decimals = 1
-expected = 30.5
-unit = "% shorter mean job completion time"
+expected = 6.7
+unit = "% shorter mean job completion time, speed gaps at the power 0.1 (close to the trace's repeated jobs)"
+
+[[projects.figures]]
+name = "measured_ratio"
+expression = "measured"
+decimals = 2
+expected = 1.01
+unit = "times as long on an old (MISC) GPU as on a P100, measured on repeated jobs"
+
+[[projects.figures]]
+name = "predicted_ratio"
+expression = "predicted"
+decimals = 2
+expected = 3.1
+unit = "times as long on an old (MISC) GPU as on a P100, predicted by the benchmarks"
+
+[[projects.figures]]
+name = "repeated_jobs"
+expression = "repeated"
+decimals = 0
+expected = 9241
+unit = "repeated jobs that ran on both GPU types"
 
 
 [[projects]]
