@@ -62,6 +62,16 @@ def test_client_key_falls_back_to_the_peer_when_the_header_is_short() -> None:
     assert client_key(scope("10.0.0.2", "198.51.100.7"), trusted_proxy_hops=2) == "10.0.0.2"
 
 
+def test_ipv4_mapped_ipv6_shares_the_ipv4_bucket() -> None:
+    mapped = client_key(scope("::ffff:192.0.2.1"), trusted_proxy_hops=0)
+    native = client_key(scope("192.0.2.1"), trusted_proxy_hops=0)
+    assert mapped == native == "192.0.2.1"
+    limiter = TokenBucket(FakeClock())
+    assert all(limiter.take(mapped) == 0 for _ in range(BURST))
+    assert limiter.take(native) > 0
+    assert client_key(scope("2001:db8:1:2::1"), trusted_proxy_hops=0) == "2001:db8:1:2::/64"
+
+
 def test_ipv6_clients_are_grouped_by_their_64_network() -> None:
     first = client_key(scope("2001:db8:1:2::1"), trusted_proxy_hops=0)
     second = client_key(scope("2001:db8:1:2:ffff::9"), trusted_proxy_hops=0)

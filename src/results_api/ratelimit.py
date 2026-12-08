@@ -75,6 +75,9 @@ def _strip_port(raw: str) -> str:
 def client_key(scope: Scope, trusted_proxy_hops: int) -> str:
     """The client's address, or its /64 network for IPv6.
 
+    An IPv4-mapped IPv6 address is the same client as the IPv4 address inside it.
+    Keying that form by the IPv6 /64 would put every such client in ``::/64``.
+
     Behind proxies, each one appends the address it saw to X-Forwarded-For, so the
     entry trusted_proxy_hops from the right was written by the outermost trusted proxy.
     Entries further left come from the client and could be anything. A proxy may add
@@ -91,6 +94,9 @@ def client_key(scope: Scope, trusted_proxy_hops: int) -> str:
     except ValueError:
         return "unparsable"
     if isinstance(parsed, ipaddress.IPv6Address):
+        mapped = parsed.ipv4_mapped
+        if mapped is not None:
+            return str(mapped)
         return str(ipaddress.ip_network(f"{parsed}/{IPV6_PREFIX}", strict=False))
     return str(parsed)
 
