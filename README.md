@@ -5,7 +5,7 @@ colorTo: blue
 sdk: docker
 app_port: 7860
 pinned: false
-license: mit
+license: apache-2.0
 short_description: Read-only API over my results, every number traced
 ---
 
@@ -176,6 +176,6 @@ $ helm install results-api deploy/helm/results-api --set image.repository=REGIST
 
 CI builds the image, runs it read-only and smoke-tests it ([`scripts/smoke_test.py`](scripts/smoke_test.py)), lints and schema-checks the chart (`helm lint --strict`, `kubeconform -strict`), installs it into a `kind` cluster and runs the same smoke test against the release.
 
-## Licence
+## License
 
-Code: MIT. The bundled dataset snapshot derives from Spider (Yu et al., 2018) and keeps its licence, CC BY-SA 4.0.
+Code: Apache-2.0. The bundled dataset snapshot derives from Spider (Yu et al., 2018) and keeps its license, CC BY-SA 4.0.
